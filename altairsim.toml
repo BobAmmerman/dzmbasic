@@ -1,0 +1,36 @@
+# DZMBASIC on altairsim -- the machine of dt.ini (AltairZ80), as a TOML machine file.
+# The declarative twin of altairsim.ini beside it.
+# Get AltairSim at https://altairsim.com
+#
+# RUN IT. altairsim finds ./altairsim.toml by itself when the command line names no machine:
+#   cd to this folder, then:  altairsim
+#   or from anywhere:         altairsim /path/to/altairsim.toml
+#
+# Paths in this file are relative to this file.
+
+[machine]
+name    = "dzmbasic"
+base    = "default"           # 64K Altair: 2SIO at 10, 88-DCDD at 08, DBL PROM at FF00
+startup = ["RUN FF00"]        # boot the DBL PROM -> 62K CP/M -> A0>
+
+# set cpu z80 + set throttle 500/1: a Z80 in place of the default's 8080, at 2 MHz.
+# (type + an id from the base REPLACES the board.) clock_hz = 0 runs flat out.
+# Not 4 MHz: the 88-DCDD boot loader is cycle-counted and will not boot at 4 MHz.
+[[board]]
+type     = "z80"
+id       = "cpu0"
+clock_hz = 2_000_000
+
+# attach dsk0 DZMBASHT.DSK: no type, so this modifies the default's controller in place.
+# The 8,978,432-byte image is probed as the 8 MB (2048-track) format.
+[[board]]
+id = "dsk0"
+
+  [[board.drive]]
+  unit  = 0
+  mount = "DZMBASHT.DSK"
+
+# set dazzler ena: a Cromemco Dazzler, at its default port 0E (needs an SDL build for the window).
+[[board]]
+type = "dazzler"
+id   = "dz0"
